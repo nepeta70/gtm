@@ -40,7 +40,7 @@ namespace GtMotive.Estimate.Microservice.Infrastructure.Bus
             {
                 BusNames.InMemory => _serviceProvider.GetRequiredKeyedService<IBus>(BusNames.InMemory),
                 BusNames.Azure => _serviceProvider.GetRequiredKeyedService<IBus>(BusNames.Azure),
-                _ => _serviceProvider.GetRequiredKeyedService<IBus>(BusNames.NoOp)
+                _ => _serviceProvider.GetRequiredKeyedService<IBus>(BusNames.InMemory)
             };
         }
     }

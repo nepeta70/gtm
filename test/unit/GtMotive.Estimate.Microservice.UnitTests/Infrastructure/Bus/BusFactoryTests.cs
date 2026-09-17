@@ -30,7 +30,7 @@ namespace GtMotive.Estimate.Microservice.UnitTests.Infrastructure.Bus
         public void GetClientWithNullEventTypeThrowsArgumentNullException()
         {
             var sp = CreateServices().BuildServiceProvider();
-            var factory = new BusFactory(sp, CreateOptions("NoOp"));
+            var factory = new BusFactory(sp, CreateOptions("InMemory"));
 
             Action act = () => factory.GetClient(null);
 

@@ -36,6 +36,7 @@ docker-compose*
 **/appsettings.*.json
 !**/appsettings.json
 !**/appsettings.Development.json
+global.json
 
 # NuGet
 *.nupkg
