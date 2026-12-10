@@ -64,7 +64,7 @@
         <PackageReference Update="Serilog.Sinks.File" Version="6.0.0" />
         <PackageReference Update="Serilog.Sinks.ApplicationInsights" Version="5.0.1" />
         <!-- IdentityServer -->
-        <PackageReference Update="Duende.IdentityServer" Version="8.0.7" />
+        <PackageReference Update="Duende.IdentityServer" Version="8.0.12" />
 
         <!-- Cosmos DB -->
         <PackageReference Update="MongoDB.Bson" Version="3.11.1" />
@@ -74,7 +74,7 @@
         <!-- misc -->
         <PackageReference Update="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Update="MediatR" Version="14.2.0" />
-        <PackageReference Update="AutoMapper" Version="16.2.0" />
+        <PackageReference Update="AutoMapper" Version="16.3.0" />
         <PackageReference Update="Hellang.Middleware.ProblemDetails" Version="8.0.0" />
         <PackageReference Update="Acheve.Authentication.Events" Version="2.0.2" />
         <PackageReference Update="Swashbuckle.AspNetCore" Version="10.2.3" />
