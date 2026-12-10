@@ -48,8 +48,8 @@ jobs:
           dotnet publish \
             src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj \
             --configuration Release \
-            --no-restore \
-            --output artifacts/identityserver
+            --output artifacts/identityserver \
+            --verbosity normal
 
       - name: Start IdentityServer in background
         env:
