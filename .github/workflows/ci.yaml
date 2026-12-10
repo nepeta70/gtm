@@ -58,6 +58,7 @@ jobs:
           IdentityServer__IssuerUri: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
         run: |
           DLL="artifacts/identityserver/GtMotive.Estimate.IdentityServer.dll"
+          IDENTITYSERVER_URL="${{ vars.IDENTITYSERVER_ISSUER_URI }}"
 
           if [ ! -f "$DLL" ]; then
             echo "::error::IdentityServer DLL not found: $DLL"
@@ -66,12 +67,11 @@ jobs:
 
           dotnet "$DLL" > /tmp/identityserver.log 2>&1 &
           IDENTITY_PID=$!
-          echo "$IDENTITY_PID" > /tmp/identityserver.pid
 
-          echo "Waiting for IdentityServer to listen on port 5001..."
+          echo "Waiting for IdentityServer at $IDENTITYSERVER_URL..."
 
           for i in {1..30}; do
-            if curl -fsS http://localhost:5001/.well-known/openid-configuration > /dev/null; then
+            if curl -fsS "$IDENTITYSERVER_HEALTHCHECK_URL" > /dev/null; then
               echo "IdentityServer is ready."
               exit 0
             fi
@@ -85,7 +85,7 @@ jobs:
             sleep 1
           done
 
-          echo "::error::IdentityServer failed to start within 30 seconds."
+          echo "::error::IdentityServer failed to start."
           cat /tmp/identityserver.log
           exit 1
 
