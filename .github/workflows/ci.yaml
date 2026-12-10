@@ -35,8 +35,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            10.0.x
+          dotnet-version: 10.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -44,22 +43,54 @@ jobs:
       - name: Build solution
         run: dotnet build --no-restore --configuration Release
 
+      - name: Publish IdentityServer
+        run: |
+          dotnet publish \
+            src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj \
+            --configuration Release \
+            --no-restore \
+            --output artifacts/identityserver
+
       - name: Start IdentityServer in background
         env:
           ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
           ASPNETCORE_HTTP_PORTS: ${{ vars.ASPNETCORE_HTTP_PORTS }}
           IdentityServer__IssuerUri: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
+        run: |
+          DLL="artifacts/identityserver/GtMotive.Estimate.IdentityServer.dll"
 
-        run: >
-            dotnet build
-            src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj
-            --no-restore
-            --configuration Release
-            
+          if [ ! -f "$DLL" ]; then
+            echo "::error::IdentityServer DLL not found: $DLL"
+            exit 1
+          fi
+
+          dotnet "$DLL" > /tmp/identityserver.log 2>&1 &
+          IDENTITY_PID=$!
+          echo "$IDENTITY_PID" > /tmp/identityserver.pid
+
+          echo "Waiting for IdentityServer to listen on port 5001..."
+
+          for i in {1..30}; do
+            if curl -fsS http://localhost:5001/.well-known/openid-configuration > /dev/null; then
+              echo "IdentityServer is ready."
+              exit 0
+            fi
+
+            if ! kill -0 "$IDENTITY_PID" 2>/dev/null; then
+              echo "::error::IdentityServer terminated unexpectedly."
+              cat /tmp/identityserver.log
+              exit 1
+            fi
+
+            sleep 1
+          done
+
+          echo "::error::IdentityServer failed to start within 30 seconds."
+          cat /tmp/identityserver.log
+          exit 1
+
       - name: Run API & Integration Tests
         env:
-          DOTNET_CLI_TELEMETRY_OPTOUT: ${{ vars.DOTNET_CLI_TELEMETRY_OPTOUT }}
-          DOTNET_NOLOGO: ${{ vars.DOTNET_NOLOGO }}
           ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
           MongoDb__ConnectionString: ${{ secrets.MONGODB_CONNECTION_STRING }}
           MongoDb__MongoDbDatabaseName: ${{ vars.MONGODB_DATABASE_NAME }}
@@ -69,5 +100,10 @@ jobs:
 
       - name: Build Docker images (Verification)
         run: |
-          docker build -f src/GtMotive.Estimate.Microservice.Host/Dockerfile -t gtmotive-api:latest .
-          docker build -f src/GtMotive.Estimate.IdentityServer/Dockerfile -t gtmotive-identityserver:latest .
+          docker build \
+            -f src/GtMotive.Estimate.Microservice.Host/Dockerfile \
+            -t gtmotive-api:latest .
+
+          docker build \
+            -f src/GtMotive.Estimate.IdentityServer/Dockerfile \
+            -t gtmotive-identityserver:latest .
