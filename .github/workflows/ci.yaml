@@ -85,7 +85,7 @@ jobs:
           echo "Waiting for IdentityServer at $IDENTITYSERVER_URL..."
 
           for i in {1..30}; do
-            if curl -fsS "$IdentityServer__HealthCheckUrl" > /dev/null; then
+            if curl -fsS "${{ vars.IDENTITYSERVER_HEALTHCHECK_URL }}" > /dev/null; then
               echo "IdentityServer is ready."
               exit 0
             fi
