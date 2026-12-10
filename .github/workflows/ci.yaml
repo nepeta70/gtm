@@ -13,7 +13,6 @@ env:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    environment: Development
 
     services:
       mongo:
@@ -112,13 +111,19 @@ jobs:
           AppSettings__JwtAuthority: ${{ vars.JWT_AUTHORITY }}
           Bus__Provider: ${{ vars.BUS_PROVIDER }}
         run: dotnet test --no-build --configuration Release --verbosity normal
-
-      - name: Build Docker images (Verification)
+      
+      - name: Build API Docker image (Verification)
         run: |
           docker build \
-            -f src/GtMotive.Estimate.Microservice.Host/Dockerfile \
-            -t gtmotive-api:latest .
+            --progress=plain \
+            --file src/GtMotive.Estimate.Microservice.Host/Dockerfile \
+            --tag gtmotive-api:latest \
+            .
 
+      - name: Build IdentityServer Docker image (Verification)
+        run: |
           docker build \
-            -f src/GtMotive.Estimate.IdentityServer/Dockerfile \
-            -t gtmotive-identityserver:latest .
+            --progress=plain \
+            --file src/GtMotive.Estimate.IdentityServer/Dockerfile \
+            --tag gtmotive-identityserver:latest \
+            .
