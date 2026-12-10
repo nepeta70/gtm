@@ -57,6 +57,9 @@ jobs:
           ASPNETCORE_HTTP_PORTS: ${{ vars.ASPNETCORE_HTTP_PORTS }}
           IdentityServer__IssuerUri: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
           IdentityServer__HealthCheckUrl: ${{ vars.IDENTITYSERVER_HEALTHCHECK_URL }}
+          IdentityServer__SwaggerClientSecret: ${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
+          IdentityServer__AdminPassword: ${{ secrets.IDENTITYSERVER_ADMIN_PASSWORD }}
+          IdentityServer__UserPassword: ${{ secrets.IDENTITYSERVER_USER_PASSWORD }}
         run: |
           DLL="artifacts/identityserver/GtMotive.Estimate.IdentityServer.dll"
           IDENTITYSERVER_URL="${{ vars.IDENTITYSERVER_ISSUER_URI }}"
