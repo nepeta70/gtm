@@ -56,6 +56,7 @@ jobs:
           ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
           ASPNETCORE_HTTP_PORTS: ${{ vars.ASPNETCORE_HTTP_PORTS }}
           IdentityServer__IssuerUri: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
+          IdentityServer__HealthCheckUrl: ${{ vars.IDENTITYSERVER_HEALTHCHECK_URL }}
         run: |
           DLL="artifacts/identityserver/GtMotive.Estimate.IdentityServer.dll"
           IDENTITYSERVER_URL="${{ vars.IDENTITYSERVER_ISSUER_URI }}"
@@ -71,7 +72,7 @@ jobs:
           echo "Waiting for IdentityServer at $IDENTITYSERVER_URL..."
 
           for i in {1..30}; do
-            if curl -fsS "$IDENTITYSERVER_HEALTHCHECK_URL" > /dev/null; then
+            if curl -fsS "$IdentityServer__HealthCheckUrl" > /dev/null; then
               echo "IdentityServer is ready."
               exit 0
             fi
