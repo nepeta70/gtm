@@ -13,6 +13,7 @@ env:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    environment: Development
 
     services:
       mongo:
@@ -49,7 +50,7 @@ jobs:
           ASPNETCORE_HTTP_PORTS: ${{ vars.ASPNETCORE_HTTP_PORTS }}
           IdentityServer__IssuerUri: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
         run: |
-          dotnet run --project src/GtMotive.Estimate.IdentityServer --configuration Release --no-build &
+          dotnet src/GtMotive.Estimate.IdentityServer/bin/Release/net10.0/GtMotive.Estimate.IdentityServer.dll &
           echo "Waiting for IdentityServer to listen on port 5001..."
           timeout 30 bash -c 'until curl -s http://localhost:5001/.well-known/openid-configuration > /dev/null; do sleep 1; done'
 
