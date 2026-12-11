@@ -43,6 +43,21 @@ jobs:
       - name: Build solution
         run: dotnet build --no-restore --configuration Release
 
+      - name: Run unit tests
+        run: >
+          dotnet test
+          --no-build --configuration Release
+          --logger trx
+          --results-directory TestResults
+          --collect:"XPlat Code Coverage"
+          
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/
+
       - name: Publish IdentityServer
         run: |
           dotnet publish \
