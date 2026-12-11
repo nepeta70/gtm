@@ -68,7 +68,6 @@ jobs:
           dotnet publish \
             src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj \
             --configuration Release \
-            --no-restore \
             --output artifacts/identityserver \
             --verbosity minimal
             
