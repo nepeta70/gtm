@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -53,7 +53,7 @@ jobs:
           
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: TestResults/
@@ -64,7 +64,7 @@ jobs:
             src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj \
             --configuration Release \
             --output artifacts/identityserver \
-            --verbosity normal
+            --verbosity minimal
             
       - name: Map IdentityServer array env vars
         shell: bash
