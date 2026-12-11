@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+  
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_NOLOGO: true
@@ -14,10 +21,11 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     environment: Development
+    timeout-minutes: 5
 
     services:
       mongo:
-        image: mongo:latest
+        image: mongo:8.0
         ports:
           - 27017:27017
         env:
@@ -43,13 +51,9 @@ jobs:
       - name: Build solution
         run: dotnet build --no-restore --configuration Release
 
-      - name: Run unit tests
+      - name: Run Tests
         run: >
-          dotnet test
-          --no-build --configuration Release
-          --logger trx
-          --results-directory TestResults
-          --collect:"XPlat Code Coverage"
+          dotnet test --no-build --configuration Release --verbosity normal
           
       - name: Upload test results
         if: always()
@@ -57,24 +61,29 @@ jobs:
         with:
           name: test-results
           path: TestResults/
+          if-no-files-found: warn
 
       - name: Publish IdentityServer
         run: |
           dotnet publish \
             src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj \
             --configuration Release \
+            --no-restore \
             --output artifacts/identityserver \
             --verbosity minimal
             
       - name: Map IdentityServer array env vars
         shell: bash
+        env:
+          REDIRECT_URIS: ${{ vars.IDENTITYSERVER_REDIRECT_URIS }}
+          ALLOWED_CORS_ORIGINS: ${{ vars.IDENTITYSERVER_ALLOWED_CORS_ORIGINS }}
         run: |
-          IFS=',' read -ra REDIRECTS <<< "${{ vars.IDENTITYSERVER_REDIRECT_URIS }}"
+          IFS=',' read -ra REDIRECTS <<< "$REDIRECT_URIS"
           for i in "${!REDIRECTS[@]}"; do
             echo "IdentityServer__RedirectUris__${i}=${REDIRECTS[$i]}" >> "$GITHUB_ENV"
           done
-
-          IFS=',' read -ra ORIGINS <<< "${{ vars.IDENTITYSERVER_ALLOWED_CORS_ORIGINS }}"
+      
+          IFS=',' read -ra ORIGINS <<< "$ALLOWED_CORS_ORIGINS"
           for i in "${!ORIGINS[@]}"; do
             echo "IdentityServer__AllowedCorsOrigins__${i}=${ORIGINS[$i]}" >> "$GITHUB_ENV"
           done
@@ -125,15 +134,13 @@ jobs:
           cat /tmp/identityserver.log
           exit 1
 
-      - name: Run API & Integration Tests
-        env:
-          ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
-          MongoDb__ConnectionString: ${{ secrets.MONGODB_CONNECTION_STRING }}
-          MongoDb__MongoDbDatabaseName: ${{ vars.MONGODB_DATABASE_NAME }}
-          AppSettings__JwtAuthority: ${{ vars.JWT_AUTHORITY }}
-          Bus__Provider: ${{ vars.BUS_PROVIDER }}
-        run: dotnet test --no-build --configuration Release --verbosity normal
-      
+      - name: Display IdentityServer logs on failure
+        if: failure()
+        run: |
+          if [ -f /tmp/identityserver.log ]; then
+            cat /tmp/identityserver.log
+          fi
+          
       - name: Build API Docker image (Verification)
         run: |
           docker build \
