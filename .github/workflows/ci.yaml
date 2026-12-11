@@ -65,7 +65,20 @@ jobs:
             --configuration Release \
             --output artifacts/identityserver \
             --verbosity normal
+            
+      - name: Map IdentityServer array env vars
+        shell: bash
+        run: |
+          IFS=',' read -ra REDIRECTS <<< "${{ vars.IDENTITYSERVER_REDIRECT_URIS }}"
+          for i in "${!REDIRECTS[@]}"; do
+            echo "IdentityServer__RedirectUris__${i}=${REDIRECTS[$i]}" >> "$GITHUB_ENV"
+          done
 
+          IFS=',' read -ra ORIGINS <<< "${{ vars.IDENTITYSERVER_ALLOWED_CORS_ORIGINS }}"
+          for i in "${!ORIGINS[@]}"; do
+            echo "IdentityServer__AllowedCorsOrigins__${i}=${ORIGINS[$i]}" >> "$GITHUB_ENV"
+          done
+          
       - name: Start IdentityServer in background
         env:
           ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
@@ -76,13 +89,6 @@ jobs:
           IdentityServer__SwaggerClientSecret: ${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
           IdentityServer__AdminPassword: ${{ secrets.IDENTITYSERVER_ADMIN_PASSWORD }}
           IdentityServer__UserPassword: ${{ secrets.IDENTITYSERVER_USER_PASSWORD }}
-          IdentityServer__RedirectUris__0: http://localhost:53573/swagger/oauth2-redirect.html
-          IdentityServer__RedirectUris__1: https://localhost:53574/swagger/oauth2-redirect.html
-          IdentityServer__RedirectUris__2: http://localhost:5001/swagger/oauth2-redirect.html
-          IdentityServer__AllowedCorsOrigins__0: http://localhost:53573
-          IdentityServer__AllowedCorsOrigins__1: https://localhost:53574
-          IdentityServer__AllowedCorsOrigins__2: http://localhost:5001
-
           Logging__LogLevel__Default: ${{ vars.LOGGING_LOGLEVEL_DEFAULT }}
           Logging__LogLevel__Microsoft.AspNetCore: ${{ vars.LOGGING_LOGLEVEL_MICROSOFT_ASPNETCORE }}
 
