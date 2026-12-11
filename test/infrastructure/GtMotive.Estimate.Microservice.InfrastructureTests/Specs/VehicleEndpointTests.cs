@@ -15,6 +15,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
     /// (TestServer), routing, model binding and endpoint exception handling,
     /// without needing a running network host.
     /// </summary>
+    /// <param name="fixture">The test fixture.</param>
     [Collection(TestCollections.TestServer)]
     public sealed class VehicleEndpointTests(GenericInfrastructureTestServerFixture fixture)
         : InfrastructureTestBase(fixture)

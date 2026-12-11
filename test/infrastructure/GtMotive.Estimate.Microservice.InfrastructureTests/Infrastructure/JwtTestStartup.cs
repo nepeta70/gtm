@@ -15,6 +15,8 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
     /// wiring (<see cref="JwtBearerAuthenticationExtensions"/>) end-to-end, without depending on
     /// Mongo/Docker. It maps two test-only endpoints that are never exposed by the real API.
     /// </summary>
+    /// <param name="environment">The web host environment.</param>
+    /// <param name="configuration">The configuration.</param>
     internal sealed class JwtTestStartup(IWebHostEnvironment environment, IConfiguration configuration)
     {
         public IWebHostEnvironment Environment { get; } = environment;

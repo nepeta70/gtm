@@ -14,6 +14,10 @@ namespace GtMotive.Estimate.Microservice.Api.UseCases
     /// succeeds, and publishes a failure event when a use case throws.
     /// </summary>
     /// <typeparam name="TInput">The type of the use-case input.</typeparam>
+    /// <param name="eventCollector">The domain event envelope for collecting events.</param>
+    /// <param name="busFactory">The bus factory for creating message bus clients.</param>
+    /// <param name="eventStore">The event store for persisting events.</param>
+    /// <param name="logger">The application logger.</param>
     public sealed class DomainEventPublishingBehavior<TInput>(
         IDomainEventEnvelope eventCollector,
         IBusFactory busFactory,

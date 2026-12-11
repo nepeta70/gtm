@@ -16,6 +16,9 @@ namespace GtMotive.Estimate.Microservice.Infrastructure.Fleet.MongoDb
     /// MongoDB implementation of <see cref="IVehicleReadRepository"/>.
     /// Applies the shared MongoDB resilience pipeline to every query.
     /// </summary>
+    /// <param name="mongoService">The MongoDB service.</param>
+    /// <param name="logger">The application logger.</param>
+    /// <param name="mongoPipeline">The MongoDB resilience pipeline.</param>
     public sealed class MongoVehicleReadRepository(
         MongoService mongoService,
         IAppLogger<MongoVehicleReadRepository> logger,

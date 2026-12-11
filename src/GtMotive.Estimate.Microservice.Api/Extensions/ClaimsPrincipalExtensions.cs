@@ -6,10 +6,7 @@ namespace GtMotive.Estimate.Microservice.Api.Extensions
     {
         public static string GetUserId(this ClaimsPrincipal user)
         {
-            return user == null
-                ? null
-                : user.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? user.FindFirstValue("sub");
+            return user == null ? null : user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
         }
     }
 }

@@ -76,8 +76,8 @@ builder.Services.AddSwagger(appSettings, builder.Configuration);
 
 var app = builder.Build();
 
-Log.Logger = builder.Environment.IsDevelopment() ?
-    new LoggerConfiguration()
+Log.Logger = builder.Environment.IsDevelopment()
+    ? new LoggerConfiguration()
         .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
         .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Information)
         .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
@@ -85,8 +85,8 @@ Log.Logger = builder.Environment.IsDevelopment() ?
             outputTemplate: "[{Timestamp:HH:mm:ss} {Level}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}",
             theme: AnsiConsoleTheme.Literate,
             formatProvider: CultureInfo.InvariantCulture)
-        .CreateLogger() :
-    new LoggerConfiguration()
+        .CreateLogger()
+    : new LoggerConfiguration()
         .Enrich.FromLogContext()
         .Enrich.WithProperty("Application", "addoperation")
         .WriteTo.Console(

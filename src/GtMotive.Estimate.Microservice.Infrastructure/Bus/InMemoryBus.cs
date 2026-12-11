@@ -23,7 +23,8 @@ namespace GtMotive.Estimate.Microservice.Infrastructure.Bus
         /// <summary>
         /// Gets a snapshot of the messages that have been sent through this bus instance.
         /// </summary>
-        public IReadOnlyCollection<object> SentMessages => [.. _messages];
+        /// <returns>A read-only collection containing a snapshot of sent messages.</returns>
+        public IReadOnlyCollection<object> SnapshotSentMessages() => [.. _messages];
 
         /// <inheritdoc />
         public Task Send(object message, CancellationToken cancellationToken = default)

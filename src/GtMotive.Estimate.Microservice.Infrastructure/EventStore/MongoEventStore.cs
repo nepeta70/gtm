@@ -15,6 +15,9 @@ namespace GtMotive.Estimate.Microservice.Infrastructure.EventStore
     /// MongoDB implementation of <see cref="IEventStore"/>.
     /// Applies the shared MongoDB resilience pipeline to every operation.
     /// </summary>
+    /// <param name="mongoService">The MongoDB service.</param>
+    /// <param name="logger">The application logger.</param>
+    /// <param name="mongoPipeline">The MongoDB resilience pipeline.</param>
     public sealed class MongoEventStore(
         MongoService mongoService,
         IAppLogger<MongoEventStore> logger,

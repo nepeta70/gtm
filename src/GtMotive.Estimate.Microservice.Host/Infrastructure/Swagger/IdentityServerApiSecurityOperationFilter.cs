@@ -11,6 +11,7 @@ namespace GtMotive.Estimate.Microservice.Host.Infrastructure.Swagger
     /// Supports both controller actions decorated with <see cref="AuthorizeAttribute"/> and
     /// minimal API endpoints configured with RequireAuthorization().
     /// </summary>
+    /// <param name="securitySchemeName">The name of the security scheme.</param>
     internal sealed class IdentityServerApiSecurityOperationFilter(string securitySchemeName) : IOperationFilter
     {
         internal static readonly string[] OpenApiSecuritySchemesValues = ["estimate-public"];

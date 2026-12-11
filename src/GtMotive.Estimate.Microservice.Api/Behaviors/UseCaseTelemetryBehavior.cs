@@ -16,6 +16,8 @@ namespace GtMotive.Estimate.Microservice.Api.Behaviors
     /// of all use cases without polluting the use case code itself.
     /// </summary>
     /// <typeparam name="TInput">The type of the use-case input.</typeparam>
+    /// <param name="telemetry">The telemetry service.</param>
+    /// <param name="logger">The application logger.</param>
     public sealed class UseCaseTelemetryBehavior<TInput>(
         ITelemetry telemetry,
         IAppLogger<UseCaseTelemetryBehavior<TInput>> logger)

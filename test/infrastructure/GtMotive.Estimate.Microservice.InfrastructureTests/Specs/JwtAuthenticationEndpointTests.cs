@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
@@ -15,6 +15,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
     /// through the ASP.NET Core pipeline, using tokens minted by
     /// <see cref="DevJwtTokenGenerator"/> (the same generator shipped as the dev CLI tool).
     /// </summary>
+    /// <param name="fixture">The test fixture.</param>
     [Collection(TestCollections.JwtTestServer)]
     public sealed class JwtAuthenticationEndpointTests(JwtTestServerFixture fixture)
         : JwtInfrastructureTestBase(fixture)

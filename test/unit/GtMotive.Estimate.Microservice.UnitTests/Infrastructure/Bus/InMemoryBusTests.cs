@@ -1,4 +1,4 @@
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using FluentAssertions;
 using GtMotive.Estimate.Microservice.Domain.Interfaces;
 using GtMotive.Estimate.Microservice.Infrastructure.Bus;
@@ -19,7 +19,7 @@ namespace GtMotive.Estimate.Microservice.UnitTests.Infrastructure.Bus
 
             await bus.Send(message);
 
-            bus.SentMessages.Should().ContainSingle()
+            bus.SnapshotSentMessages().Should().ContainSingle()
                 .Which.Should().BeEquivalentTo(message);
         }
 
@@ -30,7 +30,7 @@ namespace GtMotive.Estimate.Microservice.UnitTests.Infrastructure.Bus
 
             await bus.Send(null);
 
-            bus.SentMessages.Should().BeEmpty();
+            bus.SnapshotSentMessages().Should().BeEmpty();
         }
     }
 }
