@@ -17,7 +17,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
 
     runs-on: ubuntu-latest
-    environment: Development
+    environment: Azure
     timeout-minutes: 5
 
     steps:
