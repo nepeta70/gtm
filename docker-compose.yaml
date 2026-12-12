@@ -42,7 +42,7 @@ services:
       - gtmotive-network
 
   mongo:
-    image: mongo:7.0
+    image: mongo:8.0
     container_name: gtmotive-mongo
     ports:
       - "27017:27017"
