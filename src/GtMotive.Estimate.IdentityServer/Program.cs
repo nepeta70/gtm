@@ -37,7 +37,7 @@ builder.Services
     .AddInMemoryApiScopes(IdentityServerConfig.ApiScopes)
     .AddInMemoryApiResources(IdentityServerConfig.ApiResources)
     .AddInMemoryClients(IdentityServerConfig.GetClients(builder.Configuration))
-    .AddTestUsers(IdentityServerConfig.GetUsers(builder.Configuration))
+    .AddTestUsers([.. IdentityServerConfig.GetUsers(builder.Configuration)])
     .AddDeveloperSigningCredential();
 
 var app = builder.Build();
