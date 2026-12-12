@@ -95,10 +95,17 @@ jobs:
           IdentityServer__IssuerUri: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
           IdentityServer__HealthCheckUrl: ${{ vars.IDENTITYSERVER_HEALTHCHECK_URL }}
           IdentityServer__SwaggerClientSecret: ${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
-          IdentityServer__AdminPassword: ${{ secrets.IDENTITYSERVER_ADMIN_PASSWORD }}
-          IdentityServer__UserPassword: ${{ secrets.IDENTITYSERVER_USER_PASSWORD }}
           Logging__LogLevel__Default: ${{ vars.LOGGING_LOGLEVEL_DEFAULT }}
           Logging__LogLevel__Microsoft.AspNetCore: ${{ vars.LOGGING_LOGLEVEL_MICROSOFT_ASPNETCORE }}
+          IdentityServer__Users__0__SubjectId: ${{ vars.IDENTITYSERVER_USERS_0_SUBJECT_ID }}
+          IdentityServer__Users__0__Username: ${{ vars.IDENTITYSERVER_USERS_0_USERNAME }}
+          IdentityServer__Users__0__Password: ${{ secrets.IDENTITYSERVER_USERS_0_PASSWORD }}
+          IdentityServer__Users__0__Roles__0: ${{ vars.IDENTITYSERVER_USERS_0_ROLES_0 }}
+          IdentityServer__Users__0__Roles__1: ${{ vars.IDENTITYSERVER_USERS_0_ROLES_1 }}
+          IdentityServer__Users__1__SubjectId: ${{ vars.IDENTITYSERVER_USERS_1_SUBJECT_ID }}
+          IdentityServer__Users__1__Username: ${{ vars.IDENTITYSERVER_USERS_1_USERNAME }}
+          IdentityServer__Users__1__Password: ${{ secrets.IDENTITYSERVER_USERS_1_PASSWORD }}
+          IdentityServer__Users__1__Roles__0: ${{ vars.IDENTITYSERVER_USERS_1_ROLES_0 }}
 
         run: |
           DLL="artifacts/identityserver/GtMotive.Estimate.IdentityServer.dll"

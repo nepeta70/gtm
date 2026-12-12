@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Security.Claims;
 using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
@@ -81,36 +83,39 @@ namespace GtMotive.Estimate.IdentityServer
             ];
         }
 
-        public static List<TestUser> GetUsers(IConfiguration configuration)
+        public static Collection<TestUser> GetUsers(IConfiguration configuration)
         {
             ArgumentNullException.ThrowIfNull(configuration);
 
-            var adminPassword = GetRequiredValue(configuration, "IdentityServer:AdminPassword");
-            var userPassword = GetRequiredValue(configuration, "IdentityServer:UserPassword");
+            var users = configuration
+                .GetSection("IdentityServer:Users")
+                .Get<List<IdentityServerUserSettings>>();
+
+            _ = users is { Count: > 0 }
+                ? true
+                : throw new InvalidOperationException(
+                    "At least one IdentityServer user must be configured.");
 
             return
             [
-                new TestUser
+                .. users.Select(user =>
                 {
-                    SubjectId = "8f4d2b1e-0000-4000-8000-000000000001",
-                    Username = "admin",
-                    Password = adminPassword,
-                    Claims =
+                    ArgumentException.ThrowIfNullOrWhiteSpace(user.SubjectId);
+                    ArgumentException.ThrowIfNullOrWhiteSpace(user.Username);
+                    ArgumentException.ThrowIfNullOrWhiteSpace(user.Password);
+                    _ = user.Roles.Count > 0
+                        ? true
+                        : throw new ArgumentException(
+                            $"User '{user.Username}' must have at least one role.");
+
+                    return new TestUser
                     {
-                        new Claim("role", "Admin"),
-                        new Claim("role", "User"),
-                    },
-                },
-                new TestUser
-                {
-                    SubjectId = "8f4d2b1e-0000-4000-8000-000000000002",
-                    Username = "user",
-                    Password = userPassword,
-                    Claims =
-                    {
-                        new Claim("role", "User"),
-                    },
-                },
+                        SubjectId = user.SubjectId,
+                        Username = user.Username,
+                        Password = user.Password,
+                        Claims = [.. user.Roles.Select(role => new Claim("role", role))]
+                    };
+                })
             ];
         }
 
