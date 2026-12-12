@@ -86,7 +86,12 @@ jobs:
             https://ghcr.io/v2/
 
           cat /tmp/ghcr-response.txt
-
+          
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          
       - name: Configure GHCR credentials
         env:
           GHCR_USERNAME: ${{ vars.GHCR_USERNAME }}
