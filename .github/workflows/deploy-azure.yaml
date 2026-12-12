@@ -1,0 +1,138 @@
+
+name: Deploy to Azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: azure-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+    environment: Development
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v6
+
+      - name: Define image names
+        id: images
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          OWNER=$(echo "${REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')
+          REPO=$(echo "${REPOSITORY##*/}" | tr '[:upper:]' '[:lower:]')
+
+          echo "api=ghcr.io/${OWNER}/${REPO}-api" >> "$GITHUB_OUTPUT"
+          echo "identityserver=ghcr.io/${OWNER}/${REPO}-identityserver" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Build and push API image
+        env:
+          IMAGE: ${{ steps.images.outputs.api }}
+          TAG: ${{ steps.images.outputs.tag }}
+        run: |
+          docker build \
+            --file src/GtMotive.Estimate.Microservice.Host/Dockerfile \
+            --tag "$IMAGE:$TAG" \
+            .
+          docker push "$IMAGE:$TAG"
+
+      - name: Build and push IdentityServer image
+        env:
+          IMAGE: ${{ steps.images.outputs.identityserver }}
+          TAG: ${{ steps.images.outputs.tag }}
+        run: |
+          docker build \
+            --file src/GtMotive.Estimate.IdentityServer/Dockerfile \
+            --tag "$IMAGE:$TAG" \
+            .
+          docker push "$IMAGE:$TAG"
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Configure GHCR credentials
+        env:
+          GHCR_USERNAME: ${{ vars.GHCR_USERNAME }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          API_APP: ${{ vars.AZURE_API_CONTAINER_APP }}
+          IDENTITYSERVER_APP: ${{ vars.AZURE_IDENTITYSERVER_CONTAINER_APP }}
+        run: |
+          az containerapp registry set \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$API_APP" \
+            --server ghcr.io \
+            --username "$GHCR_USERNAME" \
+            --password "$GHCR_PULL_TOKEN"
+
+          az containerapp registry set \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$IDENTITYSERVER_APP" \
+            --server ghcr.io \
+            --username "$GHCR_USERNAME" \
+            --password "$GHCR_PULL_TOKEN"
+
+      - name: Configure MongoDB connection
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP_NAME: ${{ vars.AZURE_API_CONTAINER_APP }}
+          MONGODB_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
+          MONGODB_DATABASE_NAME: ${{ vars.MONGODB_DATABASE_NAME }}
+        run: |
+          az containerapp secret set \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$APP_NAME" \
+            --secrets mongodb-connection-string="$MONGODB_CONNECTION_STRING"
+
+          az containerapp update \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$APP_NAME" \
+            --set-env-vars \
+              MongoDbSettings__ConnectionString=secretref:mongodb-connection-string \
+              MongoDbSettings__MongoDbDatabaseName="$MONGODB_DATABASE_NAME"
+
+      - name: Deploy API
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP_NAME: ${{ vars.AZURE_API_CONTAINER_APP }}
+          IMAGE: ${{ steps.images.outputs.api }}
+          TAG: ${{ steps.images.outputs.tag }}
+        run: |
+          az containerapp update \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$APP_NAME" \
+            --image "$IMAGE:$TAG"
+
+      - name: Deploy IdentityServer
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP_NAME: ${{ vars.AZURE_IDENTITYSERVER_CONTAINER_APP }}
+          IMAGE: ${{ steps.images.outputs.identityserver }}
+          TAG: ${{ steps.images.outputs.tag }}
+        run: |
+          az containerapp update \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$APP_NAME" \
+            --image "$IMAGE:$TAG"
