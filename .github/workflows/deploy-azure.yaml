@@ -130,8 +130,8 @@ jobs:
             --resource-group "$RESOURCE_GROUP" \
             --name "$APP_NAME" \
             --set-env-vars \
-              MongoDbSettings__ConnectionString=secretref:mongodb-connection-string \
-              MongoDbSettings__MongoDbDatabaseName="$MONGODB_DATABASE_NAME"
+              MongoDb__ConnectionString=secretref:mongodb-connection-string \
+              MongoDb__MongoDbDatabaseName="$MONGODB_DATABASE_NAME"
 
       - name: Deploy API
         env:
