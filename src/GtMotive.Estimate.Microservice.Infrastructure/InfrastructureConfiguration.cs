@@ -62,10 +62,7 @@ namespace GtMotive.Estimate.Microservice.Infrastructure
             {
                 // 1. Register MongoService (handles MongoClient, Database, and Bson mapping)
                 Services.AddSingleton(sp =>
-                {
-                    var options = sp.GetRequiredService<IOptions<MongoDbSettings>>();
-                    return new MongoService(options);
-                });
+                    ActivatorUtilities.CreateInstance<MongoService>(sp));
 
                 // 2. Expose IMongoClient via DI by resolving from MongoService
                 Services.AddSingleton(sp => sp.GetRequiredService<MongoService>().MongoClient);
