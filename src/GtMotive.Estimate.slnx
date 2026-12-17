@@ -1,0 +1,35 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="../.editorconfig" />
+    <File Path="../.gitignore" />
+    <File Path="../Directory.Build.targets" />
+    <File Path="../global.json" />
+    <File Path="../README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj" />
+    <Project Path="GtMotive.Estimate.Microservice.Api/GtMotive.Estimate.Microservice.Api.csproj" />
+    <Project Path="GtMotive.Estimate.Microservice.ApplicationCore/GtMotive.Estimate.Microservice.ApplicationCore.csproj" />
+    <Project Path="GtMotive.Estimate.Microservice.Domain/GtMotive.Estimate.Microservice.Domain.csproj" />
+    <Project Path="GtMotive.Estimate.Microservice.Host/GtMotive.Estimate.Microservice.Host.csproj" />
+    <Project Path="GtMotive.Estimate.Microservice.Infrastructure/GtMotive.Estimate.Microservice.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/test/" />
+  <Folder Name="/test/functional/">
+    <Project Path="../test/functional/GtMotive.Estimate.Microservice.FunctionalTests/GtMotive.Estimate.Microservice.FunctionalTests.csproj" />
+  </Folder>
+  <Folder Name="/test/infrastructure/">
+    <Project Path="../test/infrastructure/GtMotive.Estimate.Microservice.InfrastructureTests/GtMotive.Estimate.Microservice.InfrastructureTests.csproj" />
+  </Folder>
+  <Folder Name="/test/unit/">
+    <Project Path="../test/unit/GtMotive.Estimate.Microservice.UnitTests/GtMotive.Estimate.Microservice.UnitTests.csproj" />
+  </Folder>
+  <Project Path="../docker-compose.dcproj">
+    <Build Solution="*|Any CPU" />
+  </Project>
+</Solution>
