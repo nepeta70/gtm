@@ -17,7 +17,7 @@ namespace GtMotive.Estimate.Microservice.UnitTests.Infrastructure.Bus
             var bus = new InMemoryBus(_logger.Object);
             var message = new { Id = 1, Text = "hello" };
 
-            await bus.Send(message);
+            await bus.Send(message, TestContext.Current.CancellationToken);
 
             bus.SnapshotSentMessages().Should().ContainSingle()
                 .Which.Should().BeEquivalentTo(message);
@@ -28,7 +28,7 @@ namespace GtMotive.Estimate.Microservice.UnitTests.Infrastructure.Bus
         {
             var bus = new InMemoryBus(_logger.Object);
 
-            await bus.Send(null);
+            await bus.Send(null, TestContext.Current.CancellationToken);
 
             bus.SnapshotSentMessages().Should().BeEmpty();
         }

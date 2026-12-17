@@ -7,6 +7,7 @@ WORKDIR /app
 
 COPY *.slnx ./
 COPY Directory.Build.* ./
+COPY Directory.Packages.* ./
 COPY src/GtMotive.Estimate.IdentityServer/*.csproj src/GtMotive.Estimate.IdentityServer/
 
 RUN dotnet restore src/GtMotive.Estimate.IdentityServer/GtMotive.Estimate.IdentityServer.csproj

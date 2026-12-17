@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -30,7 +30,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
 
         public TestServer Server { get; private set; }
 
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             await _mongoContainer.StartAsync();
 
@@ -72,7 +72,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
             _ = _host.Services.GetRequiredService<IMongoDatabase>();
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             if (_mongoClient is not null)
             {
