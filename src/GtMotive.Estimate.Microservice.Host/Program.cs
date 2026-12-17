@@ -1,8 +1,4 @@
-﻿using System;
-using System.Globalization;
-using Azure.Extensions.AspNetCore.Configuration.Secrets;
-using Azure.Identity;
-using Azure.Security.KeyVault.Secrets;
+﻿using System.Globalization;
 using GtMotive.Estimate.Microservice.Api;
 using GtMotive.Estimate.Microservice.Api.Endpoints;
 using GtMotive.Estimate.Microservice.Host.Configuration;
@@ -10,7 +6,6 @@ using GtMotive.Estimate.Microservice.Host.DependencyInjection;
 using GtMotive.Estimate.Microservice.Infrastructure;
 using GtMotive.Estimate.Microservice.Infrastructure.Bus.Settings;
 using GtMotive.Estimate.Microservice.Infrastructure.MongoDb.Settings;
-using Microsoft.ApplicationInsights.Extensibility;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
@@ -24,15 +19,6 @@ using Serilog.Sinks.SystemConsole.Themes;
 var builder = WebApplication.CreateBuilder();
 builder.Configuration.AddJsonFile("serilogsettings.json", optional: false, reloadOnChange: true);
 
-if (!builder.Environment.IsDevelopment())
-{
-    var secretClient = new SecretClient(
-        new Uri($"https://{builder.Configuration.GetValue<string>("KeyVaultName")}.vault.azure.net/"),
-        new DefaultAzureCredential());
-
-    builder.Configuration.AddAzureKeyVault(secretClient, new KeyVaultSecretManager());
-}
-
 builder.Logging.ClearProviders();
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console(
@@ -45,7 +31,6 @@ builder.Host.UseSerilog();
 if (!builder.Environment.IsDevelopment())
 {
     builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
-    builder.Services.AddApplicationInsightsKubernetesEnricher();
 }
 
 // Minimal API OpenAPI Explorer & Core Services
@@ -92,8 +77,6 @@ Log.Logger = builder.Environment.IsDevelopment()
         .WriteTo.Console(
             outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss} {Level}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}",
             formatProvider: CultureInfo.InvariantCulture)
-        .WriteTo.ApplicationInsights(
-            app.Services.GetRequiredService<TelemetryConfiguration>(), TelemetryConverter.Traces)
         .ReadFrom.Configuration(builder.Configuration)
         .CreateLogger();
 
