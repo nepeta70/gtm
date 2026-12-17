@@ -25,7 +25,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
         {
             using var client = Fixture.Server.CreateClient();
 
-            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -42,7 +42,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }
@@ -59,7 +59,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -75,11 +75,11 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
                 audience: JwtTestServerFixture.Audience,
                 lifetime: TimeSpan.FromMilliseconds(1));
 
-            await Task.Delay(TimeSpan.FromMilliseconds(50));
+            await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken);
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -96,7 +96,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-ping", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
@@ -113,7 +113,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            using var response = await client.GetAsync(new Uri("/_secure-admin", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-admin", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
@@ -131,7 +131,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Specs
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            using var response = await client.GetAsync(new Uri("/_secure-admin", UriKind.Relative));
+            using var response = await client.GetAsync(new Uri("/_secure-admin", UriKind.Relative), TestContext.Current.CancellationToken);
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
         }

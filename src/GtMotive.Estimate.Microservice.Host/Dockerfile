@@ -7,6 +7,7 @@ WORKDIR /app
 
 COPY *.slnx ./
 COPY Directory.Build.* ./
+COPY Directory.Packages.* ./
 COPY src/GtMotive.Estimate.Microservice.Domain/*.csproj src/GtMotive.Estimate.Microservice.Domain/
 COPY src/GtMotive.Estimate.Microservice.ApplicationCore/*.csproj src/GtMotive.Estimate.Microservice.ApplicationCore/
 COPY src/GtMotive.Estimate.Microservice.Infrastructure/*.csproj src/GtMotive.Estimate.Microservice.Infrastructure/

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace GtMotive.Estimate.Microservice.FunctionalTests.Infrastructure
@@ -10,14 +11,15 @@ namespace GtMotive.Estimate.Microservice.FunctionalTests.Infrastructure
 
         protected CompositionRootTestFixture Fixture { get; } = fixture;
 
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             await Task.CompletedTask;
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             await Task.CompletedTask;
+            GC.SuppressFinalize(this);
         }
     }
 }

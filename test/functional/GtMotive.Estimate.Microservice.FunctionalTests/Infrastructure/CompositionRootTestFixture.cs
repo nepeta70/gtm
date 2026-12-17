@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GtMotive.Estimate.Microservice.Api;
@@ -33,7 +33,7 @@ namespace GtMotive.Estimate.Microservice.FunctionalTests.Infrastructure
 
         public IConfiguration Configuration { get; private set; }
 
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             await _mongoContainer.StartAsync();
 
@@ -113,7 +113,7 @@ namespace GtMotive.Estimate.Microservice.FunctionalTests.Infrastructure
             _mongoClient?.Dispose();
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             if (_mongoClient is not null)
             {

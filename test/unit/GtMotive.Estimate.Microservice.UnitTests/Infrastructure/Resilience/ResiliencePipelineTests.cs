@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -33,16 +33,16 @@ namespace GtMotive.Estimate.Microservice.UnitTests.Infrastructure.Resilience
 
             var attempts = 0;
 
-            var result = await pipeline.ExecuteAsync(_ =>
-            {
-                attempts++;
-                if (attempts < 3)
+            var result = await pipeline.ExecuteAsync(
+                _ =>
                 {
-                    throw CreateTransientConnectionException();
-                }
+                    attempts++;
 
-                return new ValueTask<int>(attempts);
-            });
+                    return attempts < 3
+                        ? throw CreateTransientConnectionException()
+                        : new ValueTask<int>(attempts);
+                },
+                TestContext.Current.CancellationToken);
 
             result.Should().Be(3);
             attempts.Should().Be(3);

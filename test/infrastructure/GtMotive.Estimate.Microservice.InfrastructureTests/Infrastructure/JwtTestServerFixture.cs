@@ -27,7 +27,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
 
         public TestServer Server { get; private set; }
 
-        public Task InitializeAsync()
+        public ValueTask InitializeAsync()
         {
             var hostBuilder = new HostBuilder()
                 .UseContentRoot(Directory.GetCurrentDirectory())
@@ -52,7 +52,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
             return InitializeHostAsync();
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             if (_host is not null)
             {
@@ -66,7 +66,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
             _host?.Dispose();
         }
 
-        private async Task InitializeHostAsync()
+        private async ValueTask InitializeHostAsync()
         {
             await _host.StartAsync();
             Server = _host.GetTestServer();
