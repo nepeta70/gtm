@@ -5,7 +5,7 @@ EXPOSE 5001
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
 
-COPY *.sln ./
+COPY *.slnx ./
 COPY Directory.Build.* ./
 COPY src/GtMotive.Estimate.IdentityServer/*.csproj src/GtMotive.Estimate.IdentityServer/
 

@@ -5,7 +5,7 @@ EXPOSE 53573
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
 
-COPY *.sln ./
+COPY *.slnx ./
 COPY Directory.Build.* ./
 COPY src/GtMotive.Estimate.Microservice.Domain/*.csproj src/GtMotive.Estimate.Microservice.Domain/
 COPY src/GtMotive.Estimate.Microservice.ApplicationCore/*.csproj src/GtMotive.Estimate.Microservice.ApplicationCore/
