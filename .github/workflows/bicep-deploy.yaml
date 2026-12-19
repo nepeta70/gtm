@@ -45,6 +45,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Define image names
+        id: images
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          OWNER=$(echo "${REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')
+          REPO=$(echo "${REPOSITORY##*/}" | tr '[:upper:]' '[:lower:]')
+
+          echo "api=ghcr.io/${OWNER}/${REPO}-api" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -55,23 +67,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract API image metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.REGISTRY }}/${{ github.repository }}/api
-          tags: |
-            type=sha,prefix=sha-
-            type=raw,value=latest,enable={{is_default_branch}}
-
       - name: Build and push API image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: src/GtMotive.Estimate.Microservice.Host/Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.images.outputs.api }}:${{ steps.images.outputs.tag }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
@@ -84,6 +86,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Define image names
+        id: images
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          OWNER=$(echo "${REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')
+          REPO=$(echo "${REPOSITORY##*/}" | tr '[:upper:]' '[:lower:]')
+
+          echo "identityserver=ghcr.io/${OWNER}/${REPO}-identityserver" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -94,23 +108,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract IdentityServer image metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.REGISTRY }}/${{ github.repository }}/identityserver
-          tags: |
-            type=sha,prefix=sha-
-            type=raw,value=latest,enable={{is_default_branch}}
-
       - name: Build and push IdentityServer image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: src/GtMotive.Estimate.IdentityServer/Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.images.outputs.identityserver }}:${{ steps.images.outputs.tag }}
           cache-from: type=gha,scope=identityserver
           cache-to: type=gha,mode=max,scope=identityserver
 
@@ -121,8 +125,9 @@ jobs:
     timeout-minutes: 10
 
     env:
-      API_IMAGE_TAG: sha-${{ github.sha }}
-      IDENTITYSERVER_IMAGE_TAG: sha-${{ github.sha }}
+      API_IMAGE_TAG: ${{ github.sha }}
+      IDENTITYSERVER_IMAGE_TAG: ${{ github.sha }}
+
     steps:
       - uses: actions/checkout@v7
 
