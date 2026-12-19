@@ -3,7 +3,7 @@ name: Bicep Infrastructure Verification
 
 on:
   push:
-    branches: [main, issue24]
+    branches: [main, nepeta70/issue24]
   pull_request:
     branches: [main]
   workflow_dispatch:
