@@ -174,7 +174,7 @@ resource gtmEnvironment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   }
 }
 
-resource mongoCluster 'Microsoft.DocumentDB/mongoClusters@2026-06-15-preview' = {
+resource mongoCluster 'Microsoft.DocumentDB/mongoClusters@2026-06-01' = {
   name: mongoClusterName
   location: mongoLocation
   properties: {
@@ -207,7 +207,7 @@ resource mongoCluster 'Microsoft.DocumentDB/mongoClusters@2026-06-15-preview' = 
   }
 }
 
-resource mongoAzureFirewall 'Microsoft.DocumentDB/mongoClusters/firewallRules@2026-06-15-preview' = {
+resource mongoAzureFirewall 'Microsoft.DocumentDB/mongoClusters/firewallRules@2026-06-01' = {
   parent: mongoCluster
   name: 'AllowAzureServices'
   properties: {
@@ -216,7 +216,7 @@ resource mongoAzureFirewall 'Microsoft.DocumentDB/mongoClusters/firewallRules@20
   }
 }
 
-resource mongoUser 'Microsoft.DocumentDB/mongoClusters/users@2026-06-15-preview' = {
+resource mongoUser 'Microsoft.DocumentDB/mongoClusters/users@2026-06-01' = {
   parent: mongoCluster
   name: mongoAdministratorLogin
   properties: {}
