@@ -131,6 +131,9 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      - name: Build Bicep
+        run: az bicep build --file infra/main.bicep
+
       - name: Azure Deploy
         env:
           AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
