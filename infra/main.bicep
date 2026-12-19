@@ -1,4 +1,3 @@
-
 @description('Azure region for the Container Apps and Log Analytics resources')
 param location string = 'spaincentral'
 
@@ -56,9 +55,71 @@ param mongoAdministratorLogin string
 @description('MongoDB administrator password')
 param mongoAdministratorPassword string
 
+// ─── API environment variables ────────────────────────────────────────────────
+
+@description('MongoDB database name')
+param mongoDatabaseName string = 'gtmotive-estimate'
+
+@description('ASP.NET Core environment for the API')
+param apiAspNetCoreEnvironment string = 'Development'
+
+@description('Message bus provider')
+param busProvider string = 'InMemory'
+
+@description('Message bus default queue or topic name')
+param busDefaultQueueOrTopicName string = 'gtmotive-events'
+
+@description('Path base for the API')
+param apiPathBase string = '/'
+
+@description('Allowed hosts for the API')
+param apiAllowedHosts string = '*'
+
+@description('Swagger auth flow')
+param swaggerAuthFlow string = 'ClientCredentials'
+
+@description('Swagger enable try-it')
+param swaggerEnableTryIt string = 'Yes'
+
+// ─── IdentityServer environment variables ────────────────────────────────────
+
+@description('ASP.NET Core environment for IdentityServer')
+param identityServerAspNetCoreEnvironment string = 'Development'
+
+@description('Allowed hosts for IdentityServer')
+param identityServerAllowedHosts string = '*'
+
+@description('IdentityServer port')
+param identityServerPort int = 5001
+
+@description('IdentityServer admin subject ID')
+param identityServerAdminSubjectId string = '8f4d2b1e-0000-4000-8000-000000000001'
+
+@description('IdentityServer admin username')
+param identityServerAdminUsername string = 'admin'
+
+@description('IdentityServer admin roles')
+param identityServerAdminRoles array = [
+  'Admin'
+  'User'
+]
+
+@description('IdentityServer user subject ID')
+param identityServerUserSubjectId string = '8f4d2b1e-0000-4000-8000-000000000002'
+
+@description('IdentityServer username')
+param identityServerUsername string = 'user'
+
+@description('IdentityServer user roles')
+param identityServerUserRoles array = [
+  'User'
+]
+
 var apiPort = 53573
-var identityServerPort = 5001
-var mongoDatabaseName = 'gtmotive-estimate'
+
+var identityServerAspNetCoreUrls = 'http://+:${string(identityServerPort)}'
+var identityServerAspNetCoreHttpPorts = string(identityServerPort)
+var entraClientId = 'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
 
 var apiUrl = 'https://gtm-api.ashypebble-58493b0b.spaincentral.azurecontainerapps.io'
 var identityServerUrl = 'https://gtm-is.salmonforest-d13c5915.spaincentral.azurecontainerapps.io'
@@ -209,15 +270,15 @@ resource apiApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'ASPNETCORE_ENVIRONMENT'
-              value: 'Development'
+              value: apiAspNetCoreEnvironment
             }
             {
               name: 'Bus__Provider'
-              value: 'InMemory'
+              value: busProvider
             }
             {
               name: 'Bus__DefaultQueueOrTopicName'
-              value: 'gtmotive-events'
+              value: busDefaultQueueOrTopicName
             }
             {
               name: 'AppSettings__JwtAuthority'
@@ -225,19 +286,19 @@ resource apiApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'PathBase'
-              value: '/'
+              value: apiPathBase
             }
             {
               name: 'AllowedHosts'
-              value: '*'
+              value: apiAllowedHosts
             }
             {
               name: 'Swagger__AuthFlow'
-              value: 'ClientCredentials'
+              value: swaggerAuthFlow
             }
             {
               name: 'Swagger__EnableTryIt'
-              value: 'Yes'
+              value: swaggerEnableTryIt
             }
           ]
           resources: {
@@ -334,7 +395,7 @@ resource identityServerApp 'Microsoft.App/containerApps@2026-07-01' = {
           env: [
             {
               name: 'AllowedHosts'
-              value: '*'
+              value: identityServerAllowedHosts
             }
             {
               name: 'IdentityServer__RedirectUris__0'
@@ -354,31 +415,31 @@ resource identityServerApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'IdentityServer__Users__0__SubjectId'
-              value: '8f4d2b1e-0000-4000-8000-000000000001'
+              value: identityServerAdminSubjectId
             }
             {
               name: 'IdentityServer__Users__0__Username'
-              value: 'admin'
+              value: identityServerAdminUsername
             }
             {
               name: 'IdentityServer__Users__0__Roles__0'
-              value: 'Admin'
+              value: identityServerAdminRoles[0]
             }
             {
               name: 'IdentityServer__Users__0__Roles__1'
-              value: 'User'
+              value: identityServerAdminRoles[1]
             }
             {
               name: 'IdentityServer__Users__1__SubjectId'
-              value: '8f4d2b1e-0000-4000-8000-000000000002'
+              value: identityServerUserSubjectId
             }
             {
               name: 'IdentityServer__Users__1__Username'
-              value: 'user'
+              value: identityServerUsername
             }
             {
               name: 'IdentityServer__Users__1__Roles__0'
-              value: 'User'
+              value: identityServerUserRoles[0]
             }
             {
               name: 'IdentityServer__Users__0__Password'
@@ -390,11 +451,11 @@ resource identityServerApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'ASPNETCORE_ENVIRONMENT'
-              value: 'Development'
+              value: identityServerAspNetCoreEnvironment
             }
             {
               name: 'ASPNETCORE_URLS'
-              value: 'http://+:5001'
+              value: identityServerAspNetCoreUrls
             }
             {
               name: 'IdentityServer__IssuerUri'
@@ -402,7 +463,7 @@ resource identityServerApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'ASPNETCORE_HTTP_PORTS'
-              value: '5001'
+              value: identityServerAspNetCoreHttpPorts
             }
           ]
           resources: {
@@ -463,16 +524,16 @@ resource apiAuthConfig 'Microsoft.App/containerApps/authConfigs@2026-07-01' = {
       azureActiveDirectory: {
         registration: {
           openIdIssuer: 'https://sts.windows.net/3127aeb8-ea61-43c0-a7ca-c02bf94da2a7/v2.0'
-          clientId: 'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
+          clientId: entraClientId
           clientSecretSettingName: 'microsoft-provider-authentication-secret'
         }
         validation: {
           allowedAudiences: [
-            'api://c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
+            'api://${entraClientId}'
           ]
           defaultAuthorizationPolicy: {
             allowedApplications: [
-              'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
+              entraClientId
             ]
           }
         }
