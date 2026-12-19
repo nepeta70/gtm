@@ -1,0 +1,177 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  DOTNET_VERSION: "11.0.x"
+  BICEP_FILE: infra/main.bicep
+  environment: Azure
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run Tests
+        run: dotnet test --no-build --no-restore --configuration Release --verbosity normal
+
+  docker-build-api:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract API image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/api
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile.api
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+  docker-build-identityserver:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract IdentityServer image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/identityserver
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push IdentityServer image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile.identityserver
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=identityserver
+          cache-to: type=gha,mode=max,scope=identityserver
+
+  deploy:
+    needs: [docker-build-api, docker-build-identityserver]
+    runs-on: ubuntu-latest
+    environment: Azure
+    env:
+      API_IMAGE_TAG: sha-${{ github.sha }}
+      IDENTITYSERVER_IMAGE_TAG: sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy Bicep
+        uses: azure/arm-deploy@v2
+        with:
+          scope: resourcegroup
+          resourceGroupName: ${{ vars.AZURE_RESOURCE_GROUP }}
+          template: ${{ env.BICEP_FILE }}
+          parameters: |
+            location=spaincentral
+            mongoLocation=francesouth
+            apiAppName=${{ vars.AZURE_API_CONTAINER_APP }}
+            identityServerAppName=${{ vars.AZURE_IDENTITYSERVER_CONTAINER_APP }}
+            gtmEnvironmentName=gtm-env
+            logAnalyticsWorkspaceName=gtm-logs
+            mongoClusterName=gtm-mongo
+            apiImageTag=${{ env.API_IMAGE_TAG }}
+            identityServerImageTag=${{ env.IDENTITYSERVER_IMAGE_TAG }}
+            ghcrUsername=${{ vars.GHCR_USERNAME }}
+            ghcrPassword=${{ secrets.GHCR_PULL_TOKEN }}
+            mongoConnectionString=${{ secrets.MONGODB_CONNECTION_STRING }}
+            mongoAdministratorLogin=${{ secrets.MONGODB_ADMIN_LOGIN }}
+            mongoAdministratorPassword=${{ secrets.MONGODB_ADMIN_PASSWORD }}
+            microsoftAuthenticationSecret=${{ secrets.AUTHENTICATION_SECRET }}
+            identityServerSwaggerClientSecret=${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
+            identityServerAdminPassword=${{ secrets.IDENTITYSERVER_USERS_0_PASSWORD }}
+            identityServerUserPassword=${{ secrets.IDENTITYSERVER_USERS_1_PASSWORD }}
+            mongoDatabaseName=${{ vars.MONGODB_DATABASE_NAME }}
+            apiAspNetCoreEnvironment=${{ vars.ASPNETCORE_ENVIRONMENT }}
+            busProvider=${{ vars.BUS_PROVIDER }}
+            busDefaultQueueOrTopicName=${{ vars.BUS_DEFAULT_TOPICNAME }}
+            apiPort=${{ vars.API_PORT }}
+            apiPathBase=${{ vars.PATH_BASE }}
+            apiAllowedHosts=${{ vars.ALLOWED_HOSTS }}
+            swaggerAuthFlow=${{ vars.SWAGGER_AUTH_FLOW }}
+            swaggerEnableTryIt=${{ vars.SWAGGER_ENABLE_TRY_IT }}
+            identityServerPort=${{ vars.ASPNETCORE_HTTP_PORTS }}
+            identityServerAspNetCoreEnvironment=${{ vars.ASPNETCORE_ENVIRONMENT }}
+            identityServerAllowedHosts=${{ vars.ALLOWED_HOSTS }}
+            identityServerIssuerUri=${{ vars.IDENTITYSERVER_ISSUER_URI }}
+            identityServerAdminSubjectId=${{ vars.IDENTITYSERVER_USERS_0_SUBJECT_ID }}
+            identityServerAdminUsername=${{ vars.IDENTITYSERVER_USERS_0_USERNAME }}
+            identityServerAdminRoles=${{ vars.IDENTITYSERVER_USERS_0_ROLES }}
+            identityServerUserSubjectId=${{ vars.IDENTITYSERVER_USERS_1_SUBJECT_ID }}
+            identityServerUsername=${{ vars.IDENTITYSERVER_USERS_1_USERNAME }}
+            identityServerUserRoles=${{ vars.IDENTITYSERVER_USERS_1_ROLES }}
