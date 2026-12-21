@@ -1,8 +1,8 @@
 @description('Azure region for the Container Apps and Log Analytics resources')
-param location string = 'spaincentral'
+param location string
 
 @description('MongoDB cluster region')
-param mongoLocation string = 'francesouth'
+param mongoLocation string
 
 @description('API Container App name')
 param apiAppName string
@@ -116,13 +116,16 @@ param identityServerUserPassword string
 @secure()
 param identityServerSwaggerClientSecret string
 
+@description('Microsoft Entra application (client) ID')
+param entraClientId string
+
+@description('Microsoft Entra tenant ID')
+param entraTenantId string
+
 // ─── Derived values ───────────────────────────────────────────────────────────
 
 var apiUrl = 'https://${apiAppName}.${gtmEnvironment.properties.defaultDomain}'
 var identityServerUrl = 'https://${identityServerAppName}.${gtmEnvironment.properties.defaultDomain}'
-
-var entraClientId = 'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
-var entraTenantId = '3127aeb8-ea61-43c0-a7ca-c02bf94da2a7'
 
 var identityServerRedirectUrisArray = [
   '${apiUrl}/swagger/oauth2-redirect.html'
