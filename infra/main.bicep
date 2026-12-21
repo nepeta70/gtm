@@ -1,8 +1,8 @@
 @description('Azure region for the Container Apps and Log Analytics resources')
-param location string = 'spaincentral'
+param location string
 
 @description('MongoDB cluster region')
-param mongoLocation string = 'francesouth'
+param mongoLocation string
 
 @description('API Container App name')
 param apiAppName string
@@ -86,9 +86,6 @@ param identityServerAspNetCoreEnvironment string
 @description('Allowed hosts for IdentityServer')
 param identityServerAllowedHosts string
 
-@description('IdentityServer issuer URI')
-param identityServerIssuerUri string
-
 @description('IdentityServer admin subject ID')
 param identityServerAdminSubjectId string
 
@@ -119,17 +116,20 @@ param identityServerUserPassword string
 @secure()
 param identityServerSwaggerClientSecret string
 
+@description('Microsoft Entra application (client) ID')
+param entraClientId string
+
+@description('Microsoft Entra tenant ID')
+param entraTenantId string
+
 // ─── Derived values ───────────────────────────────────────────────────────────
 
-var apiUrl = 'https://gtm-api.ashypebble-58493b0b.spaincentral.azurecontainerapps.io'
-var identityServerUrl = 'https://gtm-is.salmonforest-d13c5915.spaincentral.azurecontainerapps.io'
-
-var entraClientId = 'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
-var entraTenantId = '3127aeb8-ea61-43c0-a7ca-c02bf94da2a7'
+var apiUrl = 'https://${apiAppName}.${gtmEnvironment.properties.defaultDomain}'
+var identityServerUrl = 'https://${identityServerAppName}.${gtmEnvironment.properties.defaultDomain}'
 
 var identityServerRedirectUrisArray = [
-  '${apiUrl}swagger/oauth2-redirect.html'
-  '${identityServerUrl}swagger/oauth2-redirect.html'
+  '${apiUrl}/swagger/oauth2-redirect.html'
+  '${identityServerUrl}/swagger/oauth2-redirect.html'
 ]
 var identityServerCorsOriginsArray = [apiUrl, identityServerUrl]
 var identityServerAdminRolesArray = split(identityServerAdminRoles, ',')
@@ -151,6 +151,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2026-03-01' = {
   }
 }
 
+@onlyIfNotExists()
 resource gtmEnvironment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   name: gtmEnvironmentName
   location: location
@@ -203,7 +204,6 @@ resource mongoCluster 'Microsoft.DocumentDB/mongoClusters@2026-06-01' = {
       ]
     }
     createMode: 'Default'
-    networkBypassMode: 'None'
   }
 }
 
@@ -214,12 +214,6 @@ resource mongoAzureFirewall 'Microsoft.DocumentDB/mongoClusters/firewallRules@20
     startIpAddress: '0.0.0.0'
     endIpAddress: '0.0.0.0'
   }
-}
-
-resource mongoUser 'Microsoft.DocumentDB/mongoClusters/users@2026-06-01' = {
-  parent: mongoCluster
-  name: mongoAdministratorLogin
-  properties: {}
 }
 
 resource apiApp 'Microsoft.App/containerApps@2026-07-01' = {
@@ -293,7 +287,7 @@ resource apiApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'AppSettings__JwtAuthority'
-              value: identityServerIssuerUri
+              value: identityServerUrl
             }
             {
               name: 'PathBase'
@@ -476,7 +470,7 @@ resource identityServerApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'IdentityServer__IssuerUri'
-              value: identityServerIssuerUri
+              value: identityServerUrl
             }
             {
               name: 'ASPNETCORE_HTTP_PORTS'
