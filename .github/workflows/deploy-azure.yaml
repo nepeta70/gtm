@@ -3,6 +3,8 @@ name: Deploy to Azure
 
 on:
   workflow_dispatch:
+  push:
+    branches: [nepeta70/issue29]
 
 permissions:
   contents: read

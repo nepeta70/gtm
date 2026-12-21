@@ -203,7 +203,6 @@ resource mongoCluster 'Microsoft.DocumentDB/mongoClusters@2026-06-01' = {
       ]
     }
     createMode: 'Default'
-    networkBypassMode: 'None'
   }
 }
 
