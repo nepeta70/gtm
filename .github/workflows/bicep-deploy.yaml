@@ -187,7 +187,7 @@ jobs:
               identityServerAppName="$IDENTITYSERVER_APP_NAME" \
               gtmEnvironmentName=gtm-env \
               logAnalyticsWorkspaceName=gtm-logs \
-              mongoClusterName=gtm-mongo \
+              mongoClusterName=docdb-cluster-20261210-1251 \
               apiImageTag="$API_IMAGE_TAG" \
               identityServerImageTag="$IDENTITYSERVER_IMAGE_TAG" \
               ghcrUsername="$GHCR_USERNAME" \
