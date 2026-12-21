@@ -121,8 +121,8 @@ param identityServerSwaggerClientSecret string
 
 // ─── Derived values ───────────────────────────────────────────────────────────
 
-var apiUrl = 'https://gtm-api.ashypebble-58493b0b.spaincentral.azurecontainerapps.io'
-var identityServerUrl = 'https://gtm-is.salmonforest-d13c5915.spaincentral.azurecontainerapps.io'
+var apiUrl = 'https://${apiAppName}.${gtmEnvironment.properties.defaultDomain}'
+var identityServerUrl = 'https://${identityServerAppName}.${gtmEnvironment.properties.defaultDomain}'
 
 var entraClientId = 'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
 var entraTenantId = '3127aeb8-ea61-43c0-a7ca-c02bf94da2a7'
@@ -151,6 +151,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2026-03-01' = {
   }
 }
 
+@onlyIfNotExists()
 resource gtmEnvironment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   name: gtmEnvironmentName
   location: location
