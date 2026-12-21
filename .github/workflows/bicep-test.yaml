@@ -1,4 +1,3 @@
-
 name: Bicep Infrastructure Verification
 
 on:
@@ -25,6 +24,43 @@ jobs:
     environment: Azure
     timeout-minutes: 10
 
+    env:
+      API_ALLOWED_HOSTS: ${{ vars.ALLOWED_HOSTS }}
+      API_APP_NAME: ${{ vars.AZURE_API_CONTAINER_APP }}
+      API_ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
+      API_IMAGE_TAG: latest
+      API_PATH_BASE: ${{ vars.PATH_BASE }}
+      API_PORT: ${{ vars.API_PORT }}
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      BUS_DEFAULT_QUEUE_OR_TOPIC_NAME: ${{ vars.BUS_DEFAULT_TOPICNAME }}
+      BUS_PROVIDER: ${{ vars.BUS_PROVIDER }}
+      ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
+      ENTRA_TENANT_ID: ${{ vars.ENTRA_TENANT_ID }}
+      GHCR_PASSWORD: ${{ secrets.GHCR_PULL_TOKEN }}
+      GHCR_USERNAME: ${{ vars.GHCR_USERNAME }}
+      IDENTITYSERVER_ADMIN_PASSWORD: ${{ secrets.IDENTITYSERVER_USERS_0_PASSWORD }}
+      IDENTITYSERVER_ADMIN_ROLES: ${{ vars.IDENTITYSERVER_USERS_0_ROLES }}
+      IDENTITYSERVER_ADMIN_SUBJECT_ID: ${{ vars.IDENTITYSERVER_USERS_0_SUBJECT_ID }}
+      IDENTITYSERVER_ADMIN_USERNAME: ${{ vars.IDENTITYSERVER_USERS_0_USERNAME }}
+      IDENTITYSERVER_ALLOWED_HOSTS: ${{ vars.ALLOWED_HOSTS }}
+      IDENTITYSERVER_APP_NAME: ${{ vars.AZURE_IDENTITYSERVER_CONTAINER_APP }}
+      IDENTITYSERVER_ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
+      IDENTITYSERVER_IMAGE_TAG: latest
+      IDENTITYSERVER_ISSUER_URI: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
+      IDENTITYSERVER_PORT: ${{ vars.ASPNETCORE_HTTP_PORTS }}
+      IDENTITYSERVER_SWAGGER_CLIENT_SECRET: ${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
+      IDENTITYSERVER_USER_PASSWORD: ${{ secrets.IDENTITYSERVER_USERS_1_PASSWORD }}
+      IDENTITYSERVER_USER_ROLES: ${{ vars.IDENTITYSERVER_USERS_1_ROLES }}
+      IDENTITYSERVER_USER_SUBJECT_ID: ${{ vars.IDENTITYSERVER_USERS_1_SUBJECT_ID }}
+      IDENTITYSERVER_USERNAME: ${{ vars.IDENTITYSERVER_USERS_1_USERNAME }}
+      MICROSOFT_AUTHENTICATION_SECRET: ${{ secrets.AUTHENTICATION_SECRET }}
+      MONGO_ADMINISTRATOR_LOGIN: ${{ secrets.MONGODB_ADMIN_LOGIN }}
+      MONGO_ADMINISTRATOR_PASSWORD: ${{ secrets.MONGODB_ADMIN_PASSWORD }}
+      MONGO_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
+      MONGO_DATABASE_NAME: ${{ vars.MONGODB_DATABASE_NAME }}
+      SWAGGER_AUTH_FLOW: ${{ vars.SWAGGER_AUTH_FLOW }}
+      SWAGGER_ENABLE_TRY_IT: ${{ vars.SWAGGER_ENABLE_TRY_IT }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -38,155 +74,95 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Azure Validate
-        env:
-          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          LOCATION: spaincentral
-          MONGO_LOCATION: francesouth
-          API_APP_NAME: ${{ vars.AZURE_API_CONTAINER_APP }}
-          IDENTITYSERVER_APP_NAME: ${{ vars.AZURE_IDENTITYSERVER_CONTAINER_APP }}
-          GHCR_USERNAME: ${{ vars.GHCR_USERNAME }}
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
-          MONGO_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
-          MONGO_ADMIN_LOGIN: ${{ secrets.MONGODB_ADMIN_LOGIN }}
-          MONGO_ADMIN_PASSWORD: ${{ secrets.MONGODB_ADMIN_PASSWORD }}
-          MONGO_DATABASE_NAME: ${{ vars.MONGODB_DATABASE_NAME }}
-          AUTHENTICATION_SECRET: ${{ secrets.AUTHENTICATION_SECRET }}
-          IDENTITYSERVER_SWAGGER_CLIENT_SECRET: ${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
-          IDENTITYSERVER_ADMIN_PASSWORD: ${{ secrets.IDENTITYSERVER_USERS_0_PASSWORD }}
-          IDENTITYSERVER_USER_PASSWORD: ${{ secrets.IDENTITYSERVER_USERS_1_PASSWORD }}
-          ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
-          BUS_PROVIDER: ${{ vars.BUS_PROVIDER }}
-          BUS_DEFAULT_TOPICNAME: ${{ vars.BUS_DEFAULT_TOPICNAME }}
-          API_PORT: ${{ vars.API_PORT }}
-          PATH_BASE: ${{ vars.PATH_BASE }}
-          ALLOWED_HOSTS: ${{ vars.ALLOWED_HOSTS }}
-          SWAGGER_AUTH_FLOW: ${{ vars.SWAGGER_AUTH_FLOW }}
-          SWAGGER_ENABLE_TRY_IT: ${{ vars.SWAGGER_ENABLE_TRY_IT }}
-          IDENTITYSERVER_PORT: ${{ vars.ASPNETCORE_HTTP_PORTS }}
-          IDENTITYSERVER_ISSUER_URI: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
-          IDENTITYSERVER_ADMIN_SUBJECT_ID: ${{ vars.IDENTITYSERVER_USERS_0_SUBJECT_ID }}
-          IDENTITYSERVER_ADMIN_USERNAME: ${{ vars.IDENTITYSERVER_USERS_0_USERNAME }}
-          IDENTITYSERVER_ADMIN_ROLES: ${{ vars.IDENTITYSERVER_USERS_0_ROLES }}
-          IDENTITYSERVER_USER_SUBJECT_ID: ${{ vars.IDENTITYSERVER_USERS_1_SUBJECT_ID }}
-          IDENTITYSERVER_USERNAME: ${{ vars.IDENTITYSERVER_USERS_1_USERNAME }}
-          IDENTITYSERVER_USER_ROLES: ${{ vars.IDENTITYSERVER_USERS_1_ROLES }}
         shell: bash
         run: |
           az deployment group validate \
             --resource-group "$AZURE_RESOURCE_GROUP" \
             --template-file "$BICEP_FILE" \
             --parameters \
-              location="$LOCATION" \
-              mongoLocation="$MONGO_LOCATION" \
+              apiAllowedHosts="$API_ALLOWED_HOSTS" \
               apiAppName="$API_APP_NAME" \
-              identityServerAppName="$IDENTITYSERVER_APP_NAME" \
-              gtmEnvironmentName=gtm-env \
-              logAnalyticsWorkspaceName=gtm-logs \
-              mongoClusterName=gtm-mongo \
-              apiImageTag=latest \
-              identityServerImageTag=latest \
-              ghcrUsername="$GHCR_USERNAME" \
-              ghcrPassword="$GHCR_PULL_TOKEN" \
-              mongoConnectionString="$MONGO_CONNECTION_STRING" \
-              mongoAdministratorLogin="$MONGO_ADMIN_LOGIN" \
-              mongoAdministratorPassword="$MONGO_ADMIN_PASSWORD" \
-              microsoftAuthenticationSecret="$AUTHENTICATION_SECRET" \
-              identityServerSwaggerClientSecret="$IDENTITYSERVER_SWAGGER_CLIENT_SECRET" \
-              identityServerAdminPassword="$IDENTITYSERVER_ADMIN_PASSWORD" \
-              identityServerUserPassword="$IDENTITYSERVER_USER_PASSWORD" \
-              mongoDatabaseName="$MONGO_DATABASE_NAME" \
-              apiAspNetCoreEnvironment="$ASPNETCORE_ENVIRONMENT" \
-              busProvider="$BUS_PROVIDER" \
-              busDefaultQueueOrTopicName="$BUS_DEFAULT_TOPICNAME" \
+              apiAspNetCoreEnvironment="$API_ASPNETCORE_ENVIRONMENT" \
+              apiImageTag="$API_IMAGE_TAG" \
+              apiPathBase="$API_PATH_BASE" \
               apiPort="$API_PORT" \
-              apiPathBase="$PATH_BASE" \
-              apiAllowedHosts="$ALLOWED_HOSTS" \
-              swaggerAuthFlow="$SWAGGER_AUTH_FLOW" \
-              swaggerEnableTryIt="$SWAGGER_ENABLE_TRY_IT" \
-              identityServerPort="$IDENTITYSERVER_PORT" \
-              identityServerAspNetCoreEnvironment="$ASPNETCORE_ENVIRONMENT" \
-              identityServerAllowedHosts="$ALLOWED_HOSTS" \
-              identityServerIssuerUri="$IDENTITYSERVER_ISSUER_URI" \
+              busDefaultQueueOrTopicName="$BUS_DEFAULT_QUEUE_OR_TOPIC_NAME" \
+              busProvider="$BUS_PROVIDER" \
+              entraClientId="$ENTRA_CLIENT_ID" \
+              entraTenantId="$ENTRA_TENANT_ID" \
+              ghcrPassword="$GHCR_PASSWORD" \
+              ghcrUsername="$GHCR_USERNAME" \
+              gtmEnvironmentName=gtm-env \
+              identityServerAdminPassword="$IDENTITYSERVER_ADMIN_PASSWORD" \
+              identityServerAdminRoles="$IDENTITYSERVER_ADMIN_ROLES" \
               identityServerAdminSubjectId="$IDENTITYSERVER_ADMIN_SUBJECT_ID" \
               identityServerAdminUsername="$IDENTITYSERVER_ADMIN_USERNAME" \
-              identityServerAdminRoles="$IDENTITYSERVER_ADMIN_ROLES" \
+              identityServerAllowedHosts="$IDENTITYSERVER_ALLOWED_HOSTS" \
+              identityServerAppName="$IDENTITYSERVER_APP_NAME" \
+              identityServerAspNetCoreEnvironment="$IDENTITYSERVER_ASPNETCORE_ENVIRONMENT" \
+              identityServerImageTag="$IDENTITYSERVER_IMAGE_TAG" \
+              identityServerIssuerUri="$IDENTITYSERVER_ISSUER_URI" \
+              identityServerPort="$IDENTITYSERVER_PORT" \
+              identityServerSwaggerClientSecret="$IDENTITYSERVER_SWAGGER_CLIENT_SECRET" \
+              identityServerUserPassword="$IDENTITYSERVER_USER_PASSWORD" \
+              identityServerUserRoles="$IDENTITYSERVER_USER_ROLES" \
               identityServerUserSubjectId="$IDENTITYSERVER_USER_SUBJECT_ID" \
               identityServerUsername="$IDENTITYSERVER_USERNAME" \
-              identityServerUserRoles="$IDENTITYSERVER_USER_ROLES"
+              location=spaincentral \
+              logAnalyticsWorkspaceName=gtm-logs \
+              microsoftAuthenticationSecret="$MICROSOFT_AUTHENTICATION_SECRET" \
+              mongoAdministratorLogin="$MONGO_ADMINISTRATOR_LOGIN" \
+              mongoAdministratorPassword="$MONGO_ADMINISTRATOR_PASSWORD" \
+              mongoClusterName=docdb-cluster-20261210-1251 \
+              mongoConnectionString="$MONGO_CONNECTION_STRING" \
+              mongoDatabaseName="$MONGO_DATABASE_NAME" \
+              mongoLocation=francesouth \
+              swaggerAuthFlow="$SWAGGER_AUTH_FLOW" \
+              swaggerEnableTryIt="$SWAGGER_ENABLE_TRY_IT"
 
       - name: Azure What-If
-        env:
-          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          LOCATION: spaincentral
-          MONGO_LOCATION: francesouth
-          API_APP_NAME: ${{ vars.AZURE_API_CONTAINER_APP }}
-          IDENTITYSERVER_APP_NAME: ${{ vars.AZURE_IDENTITYSERVER_CONTAINER_APP }}
-          GHCR_USERNAME: ${{ vars.GHCR_USERNAME }}
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
-          MONGO_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
-          MONGO_ADMIN_LOGIN: ${{ secrets.MONGODB_ADMIN_LOGIN }}
-          MONGO_ADMIN_PASSWORD: ${{ secrets.MONGODB_ADMIN_PASSWORD }}
-          MONGO_DATABASE_NAME: ${{ vars.MONGODB_DATABASE_NAME }}
-          AUTHENTICATION_SECRET: ${{ secrets.AUTHENTICATION_SECRET }}
-          IDENTITYSERVER_SWAGGER_CLIENT_SECRET: ${{ secrets.IDENTITYSERVER_SWAGGER_CLIENT_SECRET }}
-          IDENTITYSERVER_ADMIN_PASSWORD: ${{ secrets.IDENTITYSERVER_USERS_0_PASSWORD }}
-          IDENTITYSERVER_USER_PASSWORD: ${{ secrets.IDENTITYSERVER_USERS_1_PASSWORD }}
-          ASPNETCORE_ENVIRONMENT: ${{ vars.ASPNETCORE_ENVIRONMENT }}
-          BUS_PROVIDER: ${{ vars.BUS_PROVIDER }}
-          BUS_DEFAULT_TOPICNAME: ${{ vars.BUS_DEFAULT_TOPICNAME }}
-          API_PORT: ${{ vars.API_PORT }}
-          PATH_BASE: ${{ vars.PATH_BASE }}
-          ALLOWED_HOSTS: ${{ vars.ALLOWED_HOSTS }}
-          SWAGGER_AUTH_FLOW: ${{ vars.SWAGGER_AUTH_FLOW }}
-          SWAGGER_ENABLE_TRY_IT: ${{ vars.SWAGGER_ENABLE_TRY_IT }}
-          IDENTITYSERVER_PORT: ${{ vars.ASPNETCORE_HTTP_PORTS }}
-          IDENTITYSERVER_ISSUER_URI: ${{ vars.IDENTITYSERVER_ISSUER_URI }}
-          IDENTITYSERVER_ADMIN_SUBJECT_ID: ${{ vars.IDENTITYSERVER_USERS_0_SUBJECT_ID }}
-          IDENTITYSERVER_ADMIN_USERNAME: ${{ vars.IDENTITYSERVER_USERS_0_USERNAME }}
-          IDENTITYSERVER_ADMIN_ROLES: ${{ vars.IDENTITYSERVER_USERS_0_ROLES }}
-          IDENTITYSERVER_USER_SUBJECT_ID: ${{ vars.IDENTITYSERVER_USERS_1_SUBJECT_ID }}
-          IDENTITYSERVER_USERNAME: ${{ vars.IDENTITYSERVER_USERS_1_USERNAME }}
-          IDENTITYSERVER_USER_ROLES: ${{ vars.IDENTITYSERVER_USERS_1_ROLES }}
         shell: bash
         run: |
           az deployment group what-if \
             --resource-group "$AZURE_RESOURCE_GROUP" \
             --template-file "$BICEP_FILE" \
             --parameters \
-              location="$LOCATION" \
-              mongoLocation="$MONGO_LOCATION" \
+              apiAllowedHosts="$API_ALLOWED_HOSTS" \
               apiAppName="$API_APP_NAME" \
-              identityServerAppName="$IDENTITYSERVER_APP_NAME" \
-              gtmEnvironmentName=gtm-env \
-              logAnalyticsWorkspaceName=gtm-logs \
-              mongoClusterName=gtm-mongo \
-              apiImageTag=latest \
-              identityServerImageTag=latest \
-              ghcrUsername="$GHCR_USERNAME" \
-              ghcrPassword="$GHCR_PULL_TOKEN" \
-              mongoConnectionString="$MONGO_CONNECTION_STRING" \
-              mongoAdministratorLogin="$MONGO_ADMIN_LOGIN" \
-              mongoAdministratorPassword="$MONGO_ADMIN_PASSWORD" \
-              microsoftAuthenticationSecret="$AUTHENTICATION_SECRET" \
-              identityServerSwaggerClientSecret="$IDENTITYSERVER_SWAGGER_CLIENT_SECRET" \
-              identityServerAdminPassword="$IDENTITYSERVER_ADMIN_PASSWORD" \
-              identityServerUserPassword="$IDENTITYSERVER_USER_PASSWORD" \
-              mongoDatabaseName="$MONGO_DATABASE_NAME" \
-              apiAspNetCoreEnvironment="$ASPNETCORE_ENVIRONMENT" \
-              busProvider="$BUS_PROVIDER" \
-              busDefaultQueueOrTopicName="$BUS_DEFAULT_TOPICNAME" \
+              apiAspNetCoreEnvironment="$API_ASPNETCORE_ENVIRONMENT" \
+              apiImageTag="$API_IMAGE_TAG" \
+              apiPathBase="$API_PATH_BASE" \
               apiPort="$API_PORT" \
-              apiPathBase="$PATH_BASE" \
-              apiAllowedHosts="$ALLOWED_HOSTS" \
-              swaggerAuthFlow="$SWAGGER_AUTH_FLOW" \
-              swaggerEnableTryIt="$SWAGGER_ENABLE_TRY_IT" \
-              identityServerPort="$IDENTITYSERVER_PORT" \
-              identityServerAspNetCoreEnvironment="$ASPNETCORE_ENVIRONMENT" \
-              identityServerAllowedHosts="$ALLOWED_HOSTS" \
-              identityServerIssuerUri="$IDENTITYSERVER_ISSUER_URI" \
+              busDefaultQueueOrTopicName="$BUS_DEFAULT_QUEUE_OR_TOPIC_NAME" \
+              busProvider="$BUS_PROVIDER" \
+              entraClientId="$ENTRA_CLIENT_ID" \
+              entraTenantId="$ENTRA_TENANT_ID" \
+              ghcrPassword="$GHCR_PASSWORD" \
+              ghcrUsername="$GHCR_USERNAME" \
+              gtmEnvironmentName=gtm-env \
+              identityServerAdminPassword="$IDENTITYSERVER_ADMIN_PASSWORD" \
+              identityServerAdminRoles="$IDENTITYSERVER_ADMIN_ROLES" \
               identityServerAdminSubjectId="$IDENTITYSERVER_ADMIN_SUBJECT_ID" \
               identityServerAdminUsername="$IDENTITYSERVER_ADMIN_USERNAME" \
-              identityServerAdminRoles="$IDENTITYSERVER_ADMIN_ROLES" \
+              identityServerAllowedHosts="$IDENTITYSERVER_ALLOWED_HOSTS" \
+              identityServerAppName="$IDENTITYSERVER_APP_NAME" \
+              identityServerAspNetCoreEnvironment="$IDENTITYSERVER_ASPNETCORE_ENVIRONMENT" \
+              identityServerImageTag="$IDENTITYSERVER_IMAGE_TAG" \
+              identityServerIssuerUri="$IDENTITYSERVER_ISSUER_URI" \
+              identityServerPort="$IDENTITYSERVER_PORT" \
+              identityServerSwaggerClientSecret="$IDENTITYSERVER_SWAGGER_CLIENT_SECRET" \
+              identityServerUserPassword="$IDENTITYSERVER_USER_PASSWORD" \
+              identityServerUserRoles="$IDENTITYSERVER_USER_ROLES" \
               identityServerUserSubjectId="$IDENTITYSERVER_USER_SUBJECT_ID" \
               identityServerUsername="$IDENTITYSERVER_USERNAME" \
-              identityServerUserRoles="$IDENTITYSERVER_USER_ROLES"
+              location=spaincentral \
+              logAnalyticsWorkspaceName=gtm-logs \
+              microsoftAuthenticationSecret="$MICROSOFT_AUTHENTICATION_SECRET" \
+              mongoAdministratorLogin="$MONGO_ADMINISTRATOR_LOGIN" \
+              mongoAdministratorPassword="$MONGO_ADMINISTRATOR_PASSWORD" \
+              mongoClusterName=docdb-cluster-20261210-1251 \
+              mongoConnectionString="$MONGO_CONNECTION_STRING" \
+              mongoDatabaseName="$MONGO_DATABASE_NAME" \
+              mongoLocation=francesouth \
+              swaggerAuthFlow="$SWAGGER_AUTH_FLOW" \
+              swaggerEnableTryIt="$SWAGGER_ENABLE_TRY_IT"
