@@ -215,12 +215,6 @@ resource mongoAzureFirewall 'Microsoft.DocumentDB/mongoClusters/firewallRules@20
   }
 }
 
-resource mongoUser 'Microsoft.DocumentDB/mongoClusters/users@2026-06-01' = {
-  parent: mongoCluster
-  name: mongoAdministratorLogin
-  properties: {}
-}
-
 resource apiApp 'Microsoft.App/containerApps@2026-07-01' = {
   name: apiAppName
   location: location
