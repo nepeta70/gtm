@@ -128,8 +128,8 @@ var entraClientId = 'c5df1583-4ed8-45b6-bef5-2a3e3778cdb0'
 var entraTenantId = '3127aeb8-ea61-43c0-a7ca-c02bf94da2a7'
 
 var identityServerRedirectUrisArray = [
-  '${apiUrl}swagger/oauth2-redirect.html'
-  '${identityServerUrl}swagger/oauth2-redirect.html'
+  '${apiUrl}/swagger/oauth2-redirect.html'
+  '${identityServerUrl}/swagger/oauth2-redirect.html'
 ]
 var identityServerCorsOriginsArray = [apiUrl, identityServerUrl]
 var identityServerAdminRolesArray = split(identityServerAdminRoles, ',')
