@@ -86,9 +86,6 @@ param identityServerAspNetCoreEnvironment string
 @description('Allowed hosts for IdentityServer')
 param identityServerAllowedHosts string
 
-@description('IdentityServer issuer URI')
-param identityServerIssuerUri string
-
 @description('IdentityServer admin subject ID')
 param identityServerAdminSubjectId string
 
@@ -287,7 +284,7 @@ resource apiApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'AppSettings__JwtAuthority'
-              value: identityServerIssuerUri
+              value: identityServerUrl
             }
             {
               name: 'PathBase'
@@ -470,7 +467,7 @@ resource identityServerApp 'Microsoft.App/containerApps@2026-07-01' = {
             }
             {
               name: 'IdentityServer__IssuerUri'
-              value: identityServerIssuerUri
+              value: identityServerUrl
             }
             {
               name: 'ASPNETCORE_HTTP_PORTS'
