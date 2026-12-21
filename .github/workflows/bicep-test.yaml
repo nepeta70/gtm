@@ -46,6 +46,7 @@ jobs:
           API_PORT: ${{ vars.API_PORT }}
           AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           BUS_DEFAULT_QUEUE_OR_TOPIC_NAME: ${{ vars.BUS_DEFAULT_TOPICNAME }}
+          BUS_NAMESPACE: ${{ vars.BUS_NAMESPACE }}
           BUS_PROVIDER: ${{ vars.BUS_PROVIDER }}
           ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
           ENTRA_TENANT_ID: ${{ vars.ENTRA_TENANT_ID }}
@@ -85,6 +86,7 @@ jobs:
               apiPathBase="$API_PATH_BASE" \
               apiPort="$API_PORT" \
               busDefaultQueueOrTopicName="$BUS_DEFAULT_QUEUE_OR_TOPIC_NAME" \
+              busNamespaceName="$BUS_NAMESPACE" \
               busProvider="$BUS_PROVIDER" \
               entraClientId="$ENTRA_CLIENT_ID" \
               entraTenantId="$ENTRA_TENANT_ID" \
@@ -127,6 +129,7 @@ jobs:
           API_PORT: ${{ vars.API_PORT }}
           AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           BUS_DEFAULT_QUEUE_OR_TOPIC_NAME: ${{ vars.BUS_DEFAULT_TOPICNAME }}
+          BUS_NAMESPACE: ${{ vars.BUS_NAMESPACE }}
           BUS_PROVIDER: ${{ vars.BUS_PROVIDER }}
           ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
           ENTRA_TENANT_ID: ${{ vars.ENTRA_TENANT_ID }}
@@ -166,6 +169,7 @@ jobs:
               apiPathBase="$API_PATH_BASE" \
               apiPort="$API_PORT" \
               busDefaultQueueOrTopicName="$BUS_DEFAULT_QUEUE_OR_TOPIC_NAME" \
+              busNamespaceName="$BUS_NAMESPACE" \
               busProvider="$BUS_PROVIDER" \
               entraClientId="$ENTRA_CLIENT_ID" \
               entraTenantId="$ENTRA_TENANT_ID" \

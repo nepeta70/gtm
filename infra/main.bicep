@@ -60,6 +60,9 @@ param apiAspNetCoreEnvironment string
 @description('Message bus provider')
 param busProvider string
 
+@description('Message bus namespace name')
+param busNamespaceName string
+
 @description('Message bus default queue or topic name')
 param busDefaultQueueOrTopicName string
 
@@ -553,4 +556,18 @@ resource apiAuthConfig 'Microsoft.App/containerApps/authConfigs@2026-07-01' = {
       }
     }
   }
+}
+
+resource serviceBus 'Microsoft.ServiceBus/namespaces@2026-01-01' = if (busProvider == 'Azure') {
+  name: busNamespaceName
+  location: location
+  sku: {
+    name: 'Basic'
+    tier: 'Basic'
+  }
+}
+
+resource serviceBusQueue 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = if (busProvider == 'Azure') {
+  parent: serviceBus
+  name: busDefaultQueueOrTopicName
 }
