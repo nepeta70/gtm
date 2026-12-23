@@ -3,8 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       keep:
-        default: "5"
+        description: "Number of newest versions to keep"
         required: true
+        default: "5"
+      dry_run:
+        description: "Set to false to actually delete"
+        type: boolean
+        required: true
+        default: true
+
 jobs:
   prune:
     runs-on: ubuntu-latest
@@ -16,8 +23,39 @@ jobs:
           - gtm-api
           - gtm-identityserver
     steps:
-      - uses: actions/delete-package-versions@v5
-        with:
-          package-name: ${{ matrix.pkg }}
-          package-type: container
-          min-versions-to-keep: ${{ inputs.keep }}
+      - name: Prune versions older than newest ${{ inputs.keep }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PKG: ${{ matrix.pkg }}
+          KEEP: ${{ inputs.keep }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          versions_json=$(gh api --paginate "/user/packages/container/${PKG}/versions?per_page=100")
+
+          echo "$versions_json" | jq -r --argjson keep "$KEEP" '
+            sort_by(.updated_at, .id)
+            | reverse
+            | to_entries[]
+            | if .key < $keep then
+                "KEEP   [\(.key + 1)] id=\(.value.id) updated=\(.value.updated_at) tags=\(.value.metadata.container.tags // [])"
+              else
+                "DELETE [\(.key + 1)] id=\(.value.id) updated=\(.value.updated_at) tags=\(.value.metadata.container.tags // [])"
+              end
+          '
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run enabled — no versions deleted."
+            exit 0
+          fi
+
+          echo "$versions_json" | jq -r --argjson keep "$KEEP" '
+            sort_by(.updated_at, .id)
+            | reverse
+            | .[$keep:][]
+            | .id
+          ' | while read -r vid; do
+            echo "Deleting version $vid"
+            gh api -X DELETE "/user/packages/container/${PKG}/versions/${vid}"
+          done
