@@ -1,0 +1,23 @@
+name: Prune old container versions
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        default: "5"
+        required: true
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        pkg:
+          - gtm-api
+          - gtm-identityserver
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ matrix.pkg }}
+          package-type: container
+          min-versions-to-keep: ${{ inputs.keep }}
